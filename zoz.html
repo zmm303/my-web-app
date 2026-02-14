@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>متجر زياد الهريدي</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial}
+
+.page{display:none;min-height:100vh;width:100%;height:100%;}
+
+#loginPage{
+  background:url('https://images.unsplash.com/photo-1522778119026-d647f0596c20?w=1600&q=100') center/cover no-repeat;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+}
+.login-box{
+  background:rgba(0,0,0,0.85);
+  color:white;
+  padding:40px;
+  border-radius:15px;
+  width:350px;
+  text-align:center;
+  box-shadow:0 10px 25px rgba(0,0,0,0.5);
+  position:absolute;
+  top:50%;
+  left:50%;
+  transform:translate(-50%, -50%);
+}
+input{width:100%;padding:10px;margin:10px 0;border-radius:6px;border:none}
+button{
+  padding:10px;
+  background:#0d1b2a;
+  color:white;
+  border:none;
+  border-radius:6px;
+  cursor:pointer;
+  transition:0.3s;
+}
+button:hover{background:#415a77}
+
+#productsPage{
+  background:url('https://images.unsplash.com/photo-1605296867304-46d5465a13f1?w=1600&q=100') center/cover fixed;
+}
+.products-overlay{
+  background:rgba(255,255,255,0.95);
+  min-height:100vh;
+  padding:40px;
+}
+.grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+  gap:20px;
+  margin-top:30px;
+}
+.card{
+  background:white;
+  padding:15px;
+  border-radius:15px;
+  box-shadow:0 8px 20px rgba(0,0,0,0.2);
+  text-align:center;
+  transition:0.3s;
+}
+.card:hover{transform:translateY(-7px)}
+.card img{
+  width:100%;
+  height:200px;
+  object-fit:cover;
+  border-radius:10px;
+  cursor:pointer;
+}
+.cart-btn{
+  position:fixed;
+  top:20px;
+  left:20px;
+  background:#0d1b2a;
+  color:white;
+  padding:10px 15px;
+  border-radius:10px;
+  cursor:pointer;
+}
+
+#checkoutPage{
+  background:url('https://images.unsplash.com/photo-1508804185872-d7badad00f7d?w=1600&q=100') center/cover fixed;
+}
+.checkout-overlay{
+  background:rgba(0,0,0,0.85);
+  min-height:100vh;
+  padding:40px;
+  color:white;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+}
+.checkout-box{
+  background:white;
+  color:black;
+  padding:30px;
+  border-radius:15px;
+  max-width:500px;
+  width:90%;
+  box-shadow:0 10px 25px rgba(0,0,0,0.4);
+}
+@media(max-width:600px){
+  .login-box{width:90%}
+  .grid{grid-template-columns:repeat(auto-fit,minmax(180px,1fr));}
+  .card img{height:150px;}
+}
+</style>
+</head>
+<body>
+
+<div id="loginPage" class="page">
+  <div class="login-box">
+    <h2>⚽ متجر زياد الهريدي</h2>
+    <input type="text" id="user" placeholder="اسم المستخدم">
+    <input type="password" id="pass" placeholder="كلمة المرور">
+    <button onclick="login()">دخول</button>
+  </div>
+</div>
+
+<div id="productsPage" class="page">
+  <div class="cart-btn" onclick="goCheckout()">🛒 السلة (<span id="count">0</span>)</div>
+  <div class="products-overlay">
+    <h1 style="text-align:center">🛍️ منتجات كرة القدم</h1>
+    <div class="grid" id="productsGrid"></div>
+    <div style="text-align:center;margin-top:40px">
+      <button onclick="logout()">تسجيل خروج</button>
+    </div>
+  </div>
+</div>
+
+<div id="checkoutPage" class="page">
+  <div class="checkout-overlay">
+    <div class="checkout-box">
+      <h1 style="text-align:center">💳 إتمام الطلب والدفع</h1>
+      <div id="items"></div>
+      <h3 id="total"></h3>
+      <h3>بيانات الدفع</h3>
+      <input placeholder="الاسم الكامل">
+      <input placeholder="رقم البطاقة">
+      <input placeholder="MM/YY">
+      <input placeholder="CVV">
+      <button onclick="pay()">إتمام الدفع</button>
+      <button style="margin-top:10px;background:#888" onclick="back()">رجوع للمنتجات</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const products = [
+  {name:"كرة أديداس FIFA",price:500,img:"https://images.pexels.com/photos/2098419/pexels-photo-2098419.jpeg?auto=compress&q=80&fit=crop&w=400&h=300"},
+  {name:"حذاء نايك Mercurial",price:1500,img:"https://images.pexels.com/photos/2529148/pexels-photo-2529148.jpeg?auto=compress&q=80&fit=crop&w=400&h=300"},
+  {name:"تيشيرت ريال مدريد",price:900,img:"https://images.pexels.com/photos/1114013/pexels-photo-1114013.jpeg?auto=compress&q=80&fit=crop&w=400&h=300"},
+  {name:"جوانتي حارس Nike",price:650,img:"https://images.pexels.com/photos/3131836/pexels-photo-3131836.jpeg?auto=compress&q=80&fit=crop&w=400&h=300"},
+  {name:"شين جارد كرة",price:350,img:"https://images.pexels.com/photos/3052777/pexels-photo-3052777.jpeg?auto=compress&q=80&fit=crop&w=400&h=300"},
+  {name:"شنطة Nike Originals",price:750,img:"https://images.pexels.com/photos/3373721/pexels-photo-3373721.jpeg?auto=compress&q=80&fit=crop&w=400&h=300"},
+  {name:"طقم برشلونة",price:1200,img:"https://images.pexels.com/photos/1114015/pexels-photo-1114015.jpeg?auto=compress&q=80&fit=crop&w=400&h=300"},
+  {name:"ملابس تدريب",price:700,img:"https://images.pexels.com/photos/267614/pexels-photo-267614.jpeg?auto=compress&q=80&fit=crop&w=400&h=300"},
+  {name:"حذاء Adidas Predator",price:1400,img:"https://images.pexels.com/photos/2529147/pexels-photo-2529147.jpeg?auto=compress&q=80&fit=crop&w=400&h=300"},
+  {name:"تيشيرت PSG",price:900,img:"https://images.pexels.com/photos/1661765/pexels-photo-1661765.jpeg?auto=compress&q=80&fit=crop&w=400&h=300"},
+  {name:"كرة Nike Strike",price:550,img:"https://images.pexels.com/photos/11779424/pexels-photo-11779424.jpeg?auto=compress&q=80&fit=crop&w=400&h=300"},
+  {name:"حذاء Puma Future",price:1300,img:"https://images.pexels.com/photos/3757379/pexels-photo-3757379.jpeg?auto=compress&q=80&fit=crop&w=400&h=300"},
+  {name:"تيشيرت ليفربول",price:880,img:"https://images.pexels.com/photos/4212434/pexels-photo-4212434.jpeg?auto=compress&q=80&fit=crop&w=400&h=300"},
+  {name:"قفازات حارس Reusch",price:700,img:"https://images.pexels.com/photos/4458044/pexels-photo-4458044.jpeg?auto=compress&q=80&fit=crop&w=400&h=300"},
+  {name:"شورت رياضي",price:300,img:"https://images.pexels.com/photos/267589/pexels-photo-267589.jpeg?auto=compress&q=80&fit=crop&w=400&h=300"},
+  {name:"تيشيرت ريال مدريد ثالث",price:920,img:"https://images.pexels.com/photos/1661769/pexels-photo-1661769.jpeg?auto=compress&q=80&fit=crop&w=400&h=300"},
+  {name:"كرات تدريب",price:450,img:"https://images.pexels.com/photos/1142962/pexels-photo-1142962.jpeg?auto=compress&q=80&fit=crop&w=400&h=300"},
+  {name:"جوارب رياضية",price:120,img:"https://images.pexels.com/photos/1598505/pexels-photo-1598505.jpeg?auto=compress&q=80&fit=crop&w=400&h=300"},
+  {name:"قفازات حارس Adidas",price:680,img:"https://images.pexels.com/photos/594610/pexels-photo-594610.jpeg?auto=compress&q=80&fit=crop&w=400&h=300"},
+  {name:"تيشيرت مانشستر يونايتد",price:890,img:"https://images.pexels.com/photos/2219617/pexels-photo-2219617.jpeg?auto=compress&q=80&fit=crop&w=400&h=300"},
+  {name:"كرات متعددة الألوان",price:500,img:"https://images.pexels.com/photos/847249/pexels-photo-847249.jpeg?auto=compress&q=80&fit=crop&w=400&h=300"},
+  {name:"حذاء Nike Phantom",price:1450,img:"https://images.pexels.com/photos/1598509/pexels-photo-1598509.jpeg?auto=compress&q=80&fit=crop&w=400&h=300"},
+  {name:"تيشيرت يوفنتوس",price:870,img:"https://images.pexels.com/photos/1661770/pexels-photo-1661770.jpeg?auto=compress&q=80&fit=crop&w=400&h=300"},
+  {name:"حذاء كرة TF50",price:1100,img:"https://images.pexels.com/photos/1598508/pexels-photo-1598508.jpeg?auto=compress&q=80&fit=crop&w=400&h=300"},
+  {name:"حزام رياضي",price:150,img:"https://images.pexels.com/photos/841130/pexels-photo-841130.jpeg?auto=compress&q=80&fit=crop&w=400&h=300"},
+  {name:"واقيات الساق",price:340,img:"https://images.pexels.com/photos/3052771/pexels-photo-3052771.jpeg?auto=compress&q=80&fit=crop&w=400&h=300"},
+  {name:"قفازات حارس مباراة",price:720,img:"https://images.pexels.com/photos/3823069/pexels-photo-3823069.jpeg?auto=compress&q=80&fit=crop&w=400&h=300"},
+  {name:"تيشيرت ليفربول ثاني",price:880,img:"https://images.pexels.com/photos/4212502/pexels-photo-4212502.jpeg?auto=compress&q=80&fit=crop&w=400&h=300"},
+  {name:"سوار رياضي",price:90,img:"https://images.pexels.com/photos/19090/pexels-photo.jpg?auto=compress&q=80&fit=crop&w=400&h=300"},
+  {name:"شورت أديداس",price:320,img:"https://images.pexels.com/photos/3052775/pexels-photo-3052775.jpeg?auto=compress&q=80&fit=crop&w=400&h=300"},
+  {name:"تيشيرت تشيلسي",price:880,img:"https://images.pexels.com/photos/4212450/pexels-photo-4212450.jpeg?auto=compress&q=80&fit=crop&w=400&h=300"},
+  {name:"حذاء كرة Adidas X",price:1420,img:"https://images.pexels.com/photos/2529145/pexels-photo-2529145.jpeg?auto=compress&q=80&fit=crop&w=400&h=300"},
+  {name:"كرة Nike Phantom",price:520,img:"https://images.pexels.com/photos/847248/pexels-photo-847248.jpeg?auto=compress&q=80&fit=crop&w=400&h=300"},
+  {name:"قفازات Reusch Pro",price:700,img:"https://images.pexels.com/photos/4458043/pexels-photo-4458043.jpeg?auto=compress&q=80&fit=crop&w=400&h=300"},
+  {name:"تيشيرت باريس سان جيرمان",price:900,img:"https://images.pexels.com/photos/1661764/pexels-photo-1661764.jpeg?auto=compress&q=80&fit=crop&w=400&h=300"},
+  {name:"حذاء Puma One",price:1350,img:"https://images.pexels.com/photos/3757380/pexels-photo-3757380.jpeg?auto=compress&q=80&fit=crop&w=400&h=300"},
+  {name:"شورت تدريب Nike",price:310,img:"https://images.pexels.com/photos/267585/pexels-photo-267585.jpeg?auto=compress&q=80&fit=crop&w=400&h=300"},
+  {name:"كرات تدريب Adidas",price:480,img:"https://images.pexels.com/photos/1142963/pexels-photo-1142963.jpeg?auto=compress&q=80&fit=crop&w=400&h=300"},
+  {name:"قفازات Adidas Pro",price:690,img:"https://images.pexels.com/photos/594611/pexels-photo-594611.jpeg?auto=compress&q=80&fit=crop&w=400&h=300"},
+  {name:"تيشيرت مانشستر سيتي",price:880,img:"https://images.pexels.com/photos/1661771/pexels-photo-1661771.jpeg?auto=compress&q=80&fit=crop&w=400&h=300"},
+  {name:"حذاء كرة Nike Tiempo",price:1450,img:"https://images.pexels.com/photos/1598507/pexels-photo-1598507.jpeg?auto=compress&q=80&fit=crop&w=400&h=300"},
+  {name:"تيشيرت بايرن ميونيخ",price:890,img:"https://images.pexels.com/photos/1661767/pexels-photo-1661767.jpeg?auto=compress&q=80&fit=crop&w=400&h=300"},
+  {name:"كرات ملونة",price:500,img:"https://images.pexels.com/photos/847247/pexels-photo-847247.jpeg?auto=compress&q=80&fit=crop&w=400&h=300"},
+  {name:"حذاء Nike Legend",price:1380,img:"https://images.pexels.com/photos/2529146/pexels-photo-2529146.jpeg?auto=compress&q=80&fit=crop&w=400&h=300"},
+  {name:"تيشيرت ريال مدريد ثاني",price:920,img:"https://images.pexels.com/photos/1661768/pexels-photo-1661768.jpeg?auto=compress&q=80&fit=crop&w=400&h=300"},
+  {name:"قفازات حارس مرمى",price:700,img:"https://images.pexels.com/photos/4458045/pexels-photo-4458045.jpeg?auto=compress&q=80&fit=crop&w=400&h=300"},
+  {name:"حذاء Adidas Copa",price:1400,img:"https://images.pexels.com/photos/2529144/pexels-photo-2529144.jpeg?auto=compress&q=80&fit=crop&w=400&h=300"},
+  {name:"تيشيرت ليفربول ثالث",price:880,img:"https://images.pexels.com/photos/4212503/pexels-photo-4212503.jpeg?auto=compress&q=80&fit=crop&w=400&h=300"},
+  {name:"شورت Adidas",price:320,img:"https://images.pexels.com/photos/3052776/pexels-photo-3052776.jpeg?auto=compress&q=80&fit=crop&w=400&h=300"},
+  {name:"حذاء Puma Future 2",price:1370,img:"https://images.pexels.com/photos/3757378/pexels-photo-3757378.jpeg?auto=compress&q=80&fit=crop&w=400&h=300"},
+  {name:"كرات تدريب Nike",price:480,img:"https://images.pexels.com/photos/1142964/pexels-photo-1142964.jpeg?auto=compress&q=80&fit=crop&w=400&h=300"},
+  {name:"تيشيرت Juventus",price:870,img:"https://images.pexels.com/photos/1661772/pexels-photo-1661772.jpeg?auto=compress&q=80&fit=crop&w=400&h=300"},
+  {name:"قفازات Reusch Match",price:720,img:"https://images.pexels.com/photos/3823069/pexels-photo-3823069.jpeg?auto=compress&q=80&fit=crop&w=400&h=300"},
+  {name:"تيشيرت برشلونة ثاني",price:900,img:"https://images.pexels.com/photos/1114016/pexels-photo-1114016.jpeg?auto=compress&q=80&fit=crop&w=400&h=300"},
+  {name:"حذاء Nike Phantom GT",price:1500,img:"https://images.pexels.com/photos/1598506/pexels-photo-1598506.jpeg?auto=compress&q=80&fit=crop&w=400&h=300"},
+  {name:"كرات تدريب متعددة",price:500,img:"https://images.pexels.com/photos/1142965/pexels-photo-1142965.jpeg?auto=compress&q=80&fit=crop&w=400&h=300"},
+  {name:"شورت تدريب PSG",price:310,img:"https://images.pexels.com/photos/267586/pexels-photo-267586.jpeg?auto=compress&q=80&fit=crop&w=400&h=300"},
+  {name:"تيشيرت Bayern",price:890,img:"https://images.pexels.com/photos/1661766/pexels-photo-1661766.jpeg?auto=compress&q=80&fit=crop&w=400&h=300"},
+  {name:"حذاء Adidas X Ghosted",price:1430,img:"https://images.pexels.com/photos/2529149/pexels-photo-2529149.jpeg?auto=compress&q=80&fit=crop&w=400&h=300"},
+  {name:"قفازات حارس محترف",price:700,img:"https://images.pexels.com/photos/4458046/pexels-photo-4458046.jpeg?auto=compress&q=80&fit=crop&w=400&h=300"},
+  {name:"تيشيرت PSG ثاني",price:900,img:"https://images.pexels.com/photos/1661763/pexels-photo-1661763.jpeg?auto=compress&q=80&fit=crop&w=400&h=300"},
+  {name:"حذاء Nike Mercurial Superfly",price:1500,img:"https://images.pexels.com/photos/2529143/pexels-photo-2529143.jpeg?auto=compress&q=80&fit=crop&w=400&h=300"},
+  {name:"كرات Adidas Pro",price:520,img:"https://images.pexels.com/photos/1142966/pexels-photo-1142966.jpeg?auto=compress&q=80&fit=crop&w=400&h=300"},
+  {name:"شورت ريال مدريد",price:320,img:"https://images.pexels.com/photos/3052778/pexels-photo-3052778.jpeg?auto=compress&q=80&fit=crop&w=400&h=300"},
+  {name:"تيشيرت Chelsea ثاني",price:880,img:"https://images.pexels.com/photos/4212451/pexels-photo-4212451.jpeg?auto=compress&q=80&fit=crop&w=400&h=300"},
+  {name:"حذاء Puma Ultra",price:1380,img:"https://images.pexels.com/photos/3757381/pexels-photo-3757381.jpeg?auto=compress&q=80&fit=crop&w=400&h=300"},
+  {name:"كرات Nike Strike Elite",price:550,img:"https://images.pexels.com/photos/11779425/pexels-photo-11779425.jpeg?auto=compress&q=80&fit=crop&w=400&h=300"},
+  {name:"قفازات Adidas Predator",price:690,img:"https://images.pexels.com/photos/594612/pexels-photo-594612.jpeg?auto=compress&q=80&fit=crop&w=400&h=300"},
+  {name:"تيشيرت Manchester United ثاني",price:880,img:"https://images.pexels.com/photos/2219618/pexels-photo-2219618.jpeg?auto=compress&q=80&fit=crop&w=400&h=300"},
+  {name:"حذاء Nike Phantom GT2",price:1450,img:"https://images.pexels.com/photos/1598510/pexels-photo-1598510.jpeg?auto=compress&q=80&fit=crop&w=400&h=300"},
+  {name:"تيشيرت Juventus ثاني",price:870,img:"https://images.pexels.com/photos/1661773/pexels-photo-1661773.jpeg?auto=compress&q=80&fit=crop&w=400&h=300"}
+];
+
+const productsGrid = document.getElementById("productsGrid");
+products.forEach(p=>{
+  const card = document.createElement("div");
+  card.className = "card";
+  card.innerHTML=`
+    <img src="${p.img}" alt="${p.name}">
+    <h3>${p.name}</h3>
+    <p>${p.price} جنيه</p>
+    <button onclick="add(${p.price},'${p.name}')">إضافة للسلة</button>`;
+  productsGrid.appendChild(card);
+});
+
+function showPage(id){
+  document.querySelectorAll(".page").forEach(p=>p.style.display="none");
+  document.getElementById(id).style.display="block";
+}
+
+function login(){
+  if(user.value && pass.value){
+    localStorage.setItem("loggedIn","true");
+    showPage("productsPage");
+    updateCount();
+  }else{alert("ادخل البيانات");}
+}
+function logout(){
+  localStorage.clear();
+  cart=[];
+  updateCount();
+  showPage("loginPage");
+}
+ 
+let cart = JSON.parse(localStorage.getItem("cart"))||[];
+function add(price,name){
+  cart.push({price,name});
+  localStorage.setItem("cart",JSON.stringify(cart));
+  updateCount();
+}
+function updateCount(){document.getElementById("count").innerText=cart.length;}
+function goCheckout(){renderCheckout();showPage("checkoutPage");}
+function back(){showPage("productsPage");}
+function renderCheckout(){
+  cart = JSON.parse(localStorage.getItem("cart"))||[];
+  let items = document.getElementById("items");
+  items.innerHTML="";
+  let total = 0;
+  cart.forEach(item=>{
+    items.innerHTML+=`<p>${item.name} - ${item.price} جنيه</p>`;
+    total += item.price;
+  });
+  document.getElementById("total").innerText="الإجمالي: "+total+" جنيه";
+}
+function pay(){
+  alert("تم الدفع بنجاح 🎉");
+  localStorage.removeItem("cart");
+  cart=[];
+  updateCount();
+  showPage("productsPage");
+}
+if(localStorage.getItem("loggedIn")){showPage("productsPage");updateCount();}
+else{showPage("loginPage");}
+</script>
+</body>
+</html>
